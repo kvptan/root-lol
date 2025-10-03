@@ -1,0 +1,16 @@
+-- AlterTable
+ALTER TABLE "profiles" ADD COLUMN     "avatarBorderGlow" BOOLEAN NOT NULL DEFAULT true,
+ADD COLUMN     "avatarEffect" TEXT,
+ADD COLUMN     "backgroundMusic" TEXT,
+ADD COLUMN     "badges" JSONB,
+ADD COLUMN     "clickSound" TEXT,
+ADD COLUMN     "cursorSize" INTEGER NOT NULL DEFAULT 32,
+ADD COLUMN     "customCursor" TEXT,
+ADD COLUMN     "hoverSound" TEXT,
+ADD COLUMN     "nameContainerBg" TEXT,
+ADD COLUMN     "nameContainerGlow" BOOLEAN NOT NULL DEFAULT false,
+ADD COLUMN     "nameParticles" TEXT,
+ADD COLUMN     "profileBoxBg" TEXT,
+ADD COLUMN     "profileBoxBlur" INTEGER NOT NULL DEFAULT 10,
+ADD COLUMN     "profileBoxOpacity" INTEGER NOT NULL DEFAULT 90,
+ADD COLUMN     "profileBoxRadius" INTEGER NOT NULL DEFAULT 20;

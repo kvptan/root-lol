@@ -1,0 +1,287 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            String    @id @default(cuid())
+  username      String    @unique
+  email         String?   @unique
+  discordId     String    @unique
+  discordTag    String
+  avatar        String?
+  banner        String?
+  
+  bio           String?   @db.Text
+  title         String?
+  location      String?
+  
+  theme         String    @default("default")
+  customCss     String?   @db.Text
+  customJs      String?   @db.Text
+  
+  isPremium     Boolean   @default(false)
+  isVerified    Boolean   @default(false)
+  isAdmin       Boolean   @default(false)
+  premiumTier   String?
+  premiumUntil  DateTime?
+  
+  views         Int       @default(0)
+  
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  lastLoginAt   DateTime?
+  
+  profile       Profile?
+  socials       Social[]
+  commands      Command[]
+  widgets       Widget[]
+  subscriptions Subscription[]
+  analytics     Analytics[]
+  
+  @@index([username])
+  @@index([discordId])
+  @@map("users")
+}
+
+model Profile {
+  id              String   @id @default(cuid())
+  userId          String   @unique
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  // Colors & Theme
+  primaryColor    String   @default("#00ff00")
+  secondaryColor  String   @default("#00aa00")
+  backgroundColor String   @default("#000000")
+  accentColor     String?
+  fontFamily      String   @default("Inter")
+  
+  // Visual Assets
+  backgroundImage String?
+  backgroundVideo String?
+  avatarFrame     String?
+  favicon         String?
+  
+  // Effects
+  nameEffect      String?
+  cursorEffect    String?
+  particleEffect  String?
+  glowEffect      Boolean   @default(false)
+  scanlineEffect  Boolean   @default(false)
+  
+  // Advanced Effects
+  nameParticles     String?
+  avatarEffect      String?
+  avatarBorderGlow  Boolean   @default(true)
+  
+  // Terminal Settings
+  prompt          String    @default("❯")
+  welcomeMessage  String?   @db.Text
+  asciiArt        String?   @db.Text
+  terminalStyle   String    @default("classic")
+  
+  // SEO
+  metaTitle       String?
+  metaDescription String?   @db.Text
+  metaImage       String?
+  
+  // Integrations
+  spotifyUsername   String?
+  discordId         String?
+  githubUsername    String?
+  twitterUsername   String?
+  instagramUsername String?
+  twitchUsername    String?
+  steamUsername     String?
+  
+  showDiscordStatus Boolean @default(true)
+  showSpotify       Boolean @default(true)
+  showGithub        Boolean @default(false)
+  showCommands      Boolean @default(true)
+  
+  // Music & Audio
+  embedMusic        String?
+  autoplayMusic     Boolean   @default(false)
+  musicVolume       Int       @default(50)
+  backgroundMusic   String?
+  hoverSound        String?
+  clickSound        String?
+  
+  // Layout & Design
+  layout          String    @default("classic")
+  widgetLayout    Json?
+  
+  // Profile Box Customization
+  profileBoxBg      String    @default("rgba(15, 15, 15, 0.85)")
+  profileBoxOpacity Int       @default(90)
+  profileBoxBlur    Int       @default(20)
+  profileBoxRadius  Int       @default(20)
+  
+  // Name Container
+  nameContainerBg   String?
+  nameContainerGlow Boolean   @default(false)
+  
+  // Badge System
+  badges            Json?
+  badge             String?
+  statusText        String?
+  statusEmoji       String?
+  
+  // Cursor
+  customCursor      String?
+  cursorSize        Int       @default(32)
+  
+  // Advanced
+  customDomain    String?   @unique
+  domainVerified  Boolean   @default(false)
+  passwordProtect String?
+  ageGate         Boolean   @default(false)
+  maintenanceMode Boolean   @default(false)
+  
+  // Custom Code
+  customCss       String?   @db.Text
+  customJs        String?   @db.Text
+  
+  // Analytics
+  allowAnalytics  Boolean   @default(true)
+  publicStats     Boolean   @default(false)
+  viewCount       Int       @default(0)
+  
+  // Timestamps
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+  
+  @@map("profiles")
+}
+
+model Social {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  platform  String
+  username  String
+  url       String
+  icon      String?
+  color     String?
+  order     Int      @default(0)
+  visible   Boolean  @default(true)
+  featured  Boolean  @default(false)
+  
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  
+  @@unique([userId, platform])
+  @@index([userId])
+  @@map("socials")
+}
+
+model Command {
+  id          String   @id @default(cuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  command     String
+  description String?
+  response    String   @db.Text
+  order       Int      @default(0)
+  visible     Boolean  @default(true)
+  isDefault   Boolean  @default(false)
+  
+  aliases     String[]
+  category    String?
+  color       String?
+  requireAuth Boolean  @default(false)
+  
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  
+  @@unique([userId, command])
+  @@index([userId])
+  @@map("commands")
+}
+
+model Widget {
+  id          String   @id @default(cuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  type        String
+  title       String?
+  content     String?  @db.Text
+  url         String?
+  
+  x           Int      @default(0)
+  y           Int      @default(0)
+  width       Int      @default(300)
+  height      Int      @default(200)
+  
+  backgroundColor String?
+  borderColor     String?
+  borderRadius    Int     @default(8)
+  opacity         Int     @default(100)
+  
+  visible     Boolean  @default(true)
+  draggable   Boolean  @default(true)
+  resizable   Boolean  @default(true)
+  order       Int      @default(0)
+  
+  config      Json?
+  
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  
+  @@index([userId])
+  @@map("widgets")
+}
+
+model Subscription {
+  id                String    @id @default(cuid())
+  userId            String
+  user              User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  stripeCustomerId      String?  @unique
+  stripeSubscriptionId  String?  @unique
+  stripePriceId         String?
+  stripeCurrentPeriodEnd DateTime?
+  
+  tier              String
+  status            String
+  
+  cancelAtPeriodEnd Boolean   @default(false)
+  canceledAt        DateTime?
+  
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+  
+  @@index([userId])
+  @@map("subscriptions")
+}
+
+model Analytics {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  date      DateTime @default(now())
+  views     Int      @default(0)
+  visitors  Int      @default(0)
+  clicks    Int      @default(0)
+  
+  referrer  String?
+  country   String?
+  city      String?
+  device    String?
+  browser   String?
+  os        String?
+  
+  avgTimeOnPage Int?
+  bounceRate    Float?
+  
+  @@index([userId, date])
+  @@map("analytics")
+}
